@@ -1,86 +1,431 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFL Video Studio | Administration\</title>
+<title>AFL Video Studio | Administration</title>
 
-<script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)">\</script>
+<style>
+* {
+    box-sizing: border-box;
+}
 
-<script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js)">\</script>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f8;
+    color: #25334a;
+}
 
-<script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js)">\</script>
+header {
+    background: #0b2854;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
 
-<style> \* { box-sizing: border-box; }  body {   margin: 0;   font-family: Arial, sans-serif;   background: #f2f4f8;   color: #17243b; }  header {   background: #0b2854;   color: white;   padding: 22px;   text-align: center; }  header h1 { margin: 0; } header span { color: #f26a21; }  .container {   max-width: 850px;   margin: 30px auto;   padding: 20px; }  .card {   background: white;   padding: 25px;   border-radius: 12px;   margin-bottom: 22px;   box-shadow: 0 3px 12px rgba(0,0,0,.07); }  h2 { color: #0b2854; }  label {   display: block;   margin-top: 15px;   font-weight: bold; }  input, textarea, select {   width: 100%;   padding: 12px;   margin-top: 7px;   border: 1px solid #ccd3df;   border-radius: 6px; }  button {   background: #f26a21;   color: white;   border: none;   padding: 13px 20px;   border-radius: 6px;   cursor: pointer;   font-weight: bold;   margin-top: 18px; }  button\:hover { opacity: .9; }  .hidden { display: none; }  #message {   margin-top: 15px;   padding: 12px;   border-radius: 6px;   overflow-wrap: anywhere; }  .preview {   max-width: 180px;   display: block;   margin-top: 15px;   border-radius: 8px; }  footer {   text-align: center;   padding: 25px;   color: #68758a; } \</style>
+header h1 {
+    margin: 0;
+    font-size: 30px;
+}
 
+header h1 span {
+    color: #f26a21;
+}
+
+header p {
+    margin-top: 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+h2 {
+    color: #0b2854;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccd3dd;
+    border-radius: 5px;
+}
+
+button {
+    background: #f26a21;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #d95513;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+#preview {
+    max-width: 220px;
+    display: none;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #667085;
+}
+</style>
 </head>
 
 <body>
 
-<header>   \<h1>ALPHA \<span>FREIGHT\</span>\</h1>   \<h2 style="color\:white;margin:5px;">VIDEO STUDIO\</h2>   \<p>Professional Consignment Video Administration\</p> \</header>
+<header>
+    <h1>ALPHA <span>FREIGHT</span></h1>
+    <p>Professional Consignment Video Administration</p>
+</header>
 
 <div class="container">
 
-<section class="card" id="loginSection">   \<h2>Administrator Login\</h2>
+    <section class="card" id="loginSection">
+        <h2>Administrator Login</h2>
 
-<label>Email Address\</label>
-<input type="email" id="email" placeholder="Administrator email">
+        <label>Email Address</label>
+        <input type="email" id="adminEmail"
+        placeholder="Admin email">
 
-<label>Password\</label>
-<input type="password" id="password" placeholder="Password">
+        <label>Password</label>
+        <input type="password" id="adminPassword"
+        placeholder="Password">
 
-<button onclick="adminLogin()">Sign In\</button>
+        <button id="loginButton" type="button"
+        onclick="adminLogin()">Sign In</button>
 
-&#x20; \<div id="loginMessage">\</div> \</section>
+        <p id="loginMessage"></p>
+    </section>
 
-<section class="card hidden" id="dashboard">   \<h2>Video Studio Dashboard\</h2>   \<p>Administrator access verified.\</p>
+    <section class="card hidden" id="studioSection">
+        <h2>AFL Consignment Video Studio</h2>
 
-<button onclick="logout()">Sign Out\</button>
+        <p>Administrator dashboard</p>
 
-&#x20; \<hr style="margin:25px 0;">
+        <button type="button" onclick="adminLogout()">
+            Sign Out
+        </button>
 
-&#x20; \<h2>New Consignment Video\</h2>
+        <hr>
 
-<label>Customer UID\</label>
-<input id="customerUID" placeholder="Customer Firebase UID">
+        <h2>Recipient Information</h2>
 
-<label>Recipient Full Name\</label>
-<input id="recipientName" placeholder="Recipient name">
+        <label>Customer Firebase UID</label>
+        <input type="text" id="customerUID"
+        placeholder="Enter customer UID">
 
-<label>Tracking Number\</label>
-<input id="trackingNumber" placeholder="AFL tracking number">
+        <label>Recipient Full Name</label>
+        <input type="text" id="recipientName"
+        placeholder="Recipient name">
 
-<label>Destination\</label>
-<input id="destination" placeholder="Destination address">
+        <label>Tracking Number</label>
+        <input type="text" id="trackingNumber"
+        placeholder="AFL tracking number">
 
-<label>Consignment Description\</label>
+        <label>Destination</label>
+        <input type="text" id="destination"
+        placeholder="Destination address or city">
 
-&#x20; \<textarea id="description" rows="3"   placeholder="Describe the consignment">\</textarea>
+        <label>Consignment Description</label>
+        <textarea id="description" rows="4"
+        placeholder="Describe the consignment"></textarea>
 
-<label>Recipient Photograph\</label>
-<input type="file" id="recipientPhoto" accept="image/\*" onchange="previewPhoto()">
+        <label>Recipient Photograph</label>
+        <input type="file" id="recipientPhoto"
+        accept="image/*" onchange="previewPhoto()">
 
-&#x20; \<img id="photoPreview" class="preview hidden">
+        <img id="preview" alt="Recipient preview">
 
-<label>Video Style\</label>
-<select id="videoStyle">
-<option value="office">Professional AFL Office Presentation\</option>
-</select>
+        <label>Office Presentation Style</label>
+        <select id="officeStyle">
+            <option value="Professional Office">
+                Professional Office
+            </option>
+            <option value="Executive Office">
+                Executive Office
+            </option>
+            <option value="Modern Corporate Office">
+                Modern Corporate Office
+            </option>
+        </select>
 
-<label>Background Audio\</label>
-<select id="backgroundAudio">
-<option value="office">Office ambience with background television noise\</option>
-</select>
+        <label>Background Ambience</label>
+        <select id="ambience">
+            <option value="Office Background">
+                Office Background
+            </option>
+            <option value="Quiet Corporate Office">
+                Quiet Corporate Office
+            </option>
+            <option value="Business Office Atmosphere">
+                Business Office Atmosphere
+            </option>
+        </select>
 
-<button onclick="prepareConsignment()">Prepare Consignment\</button>
+        <button type="button" id="uploadButton"
+        onclick="prepareConsignment()">
+            Upload Recipient Photograph
+        </button>
 
-&#x20; \<div id="message">\</div> \</section>
+        <p id="message"></p>
+    </section>
 
 </div>
 
-<footer>   ALPHA FREIGHT & LOGISTICS\<br>   Sea Freight • Air Freight • Road Transport \</footer>
+<footer>
+    ALPHA FREIGHT &amp; LOGISTICS
+    <br>
+    Professional Consignment Video Services
+</footer>
 
-<script> const firebaseConfig = {   apiKey: "AIzaSyAsNW6uSkyOhEonOY9YCcDkyTrOaKQkRh0",   authDomain: "afl-customer-services-portal.firebaseapp.com",   projectId: "afl-customer-services-portal",   storageBucket: "afl-customer-services-portal.firebasestorage.app",   messagingSenderId: "359638345432",   appId: "1:359638345432\:web:10087bc847cf13b93ad9ad",   measurementId: "G-N6TR0S4VW9" };  firebase.initializeApp(firebaseConfig);  const auth = firebase.auth(); const db = firebase.firestore();  const BACKEND_URL = "[https://afl-video-backend.williamsparrott8.workers.dev](https://afl-video-backend.williamsparrott8.workers.dev)";  let currentAdmin = null;  async function adminLogin() {   const email = document.getElementById("email").value.trim();   const password = document.getElementById("password").value;    const output = document.getElementById("loginMessage");    output.textContent = "Verifying administrator credentials...";    try {     const result = await auth.signInWithEmailAndPassword(email, password);      const adminDoc = await db.collection("admins")       .doc(result.user.uid).get();      if (!adminDoc.exists ||         adminDoc.data().status !== "active") {       await auth.signOut();       throw new Error("Administrator access is not active.");     }      currentAdmin = result.user;      document.getElementById("loginSection").classList.add("hidden");     document.getElementById("dashboard").classList.remove("hidden");    } catch (error) {     output.textContent = error.message;   } }  async function logout() {   await auth.signOut();   location.reload(); }  function previewPhoto() {   const file = document.getElementById("recipientPhoto").files[0];   const preview = document.getElementById("photoPreview");    if (!file) return;    preview\.src = URL.createObjectURL(file);   preview\.classList.remove("hidden"); }  async function prepareConsignment() {   const output = document.getElementById("message");    try {     if (!currentAdmin) {       throw new Error("Please sign in as an administrator.");     }      const customerUID =       document.getElementById("customerUID").value.trim();      const recipientName =       document.getElementById("recipientName").value.trim();      const trackingNumber =       document.getElementById("trackingNumber").value.trim();      const destination =       document.getElementById("destination").value.trim();      const description =       document.getElementById("description").value.trim();      const photo =       document.getElementById("recipientPhoto").files[0];      if (!customerUID || !recipientName ||         !trackingNumber || !destination || !photo) {       throw new Error("Complete all required fields and select a photograph.");     }      if (!photo.type.startsWith("image/")) {       throw new Error("Please select a valid image.");     }      output.textContent = "Authorizing photograph upload...";      const token = await currentAdmin.getIdToken();      const signatureResponse = await fetch(       BACKEND_URL + "/api/upload-signature",       {         method: "POST",         headers: {           "Authorization": "Bearer " + token,           "Content-Type": "application/json"         },         body: JSON.stringify({ resourceType: "image" })       }     );      const signatureData = await signatureResponse.json();      if (!signatureResponse.ok) {       throw new Error(signatureData.error || "Upload authorization failed.");     }      const formData = new FormData();      Object.entries(signatureData.params).forEach(([key, value]) => {       formData.append(key, value);     });      formData.append("api_key", signatureData.apiKey);     formData.append("signature", signatureData.signature);     formData.append("file", photo);      output.textContent = "Uploading recipient photograph...";      const uploadResponse = await fetch(signatureData.uploadUrl, {       method: "POST",       body: formData     });      const uploadData = await uploadResponse.json();      if (!uploadResponse.ok) {       throw new Error(uploadData.error?.message || "Photograph upload failed.");     }      output.textContent =       "Photograph uploaded successfully. Recipient information is ready for the video-generation stage.";      console.log("Consignment preparation:", {       customerUID,       recipientName,       trackingNumber,       destination,       description,       photoPublicId: uploadData.public_id     });    } catch (error) {     output.textContent = error.message;   } }  auth.onAuthStateChanged(async user => {   if (!user) return;    try {     const adminDoc = await db.collection("admins")       .doc(user.uid).get();      if (adminDoc.exists &&         adminDoc.data().status === "active") {       currentAdmin = user;       document.getElementById("loginSection").classList.add("hidden");       document.getElementById("dashboard").classList.remove("hidden");     } else {       await auth.signOut();     }   } catch (error) {     console.error(error);   } }); \</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-</body> \</html>
+<script>
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAsNW6uSkyOhEonOY9YCcDkyTrOaKQkRh0",
+    authDomain: "afl-customer-services-portal.firebaseapp.com",
+    projectId: "afl-customer-services-portal",
+    storageBucket: "afl-customer-services-portal.firebasestorage.app",
+    messagingSenderId: "359638345432",
+    appId: "1:359638345432:web:10087bc847cf13b93ad9ad",
+    measurementId: "G-N6TR0S4VW9"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const WORKER_URL =
+"https://afl-video-backend.williamsparrott8.workers.dev";
+
+auth.onAuthStateChanged(async function(user) {
+
+    if (!user) {
+        document.getElementById("loginSection")
+        .classList.remove("hidden");
+
+        document.getElementById("studioSection")
+        .classList.add("hidden");
+
+        return;
+    }
+
+    try {
+        const adminDoc = await db.collection("admins")
+        .doc(user.uid).get();
+
+        if (adminDoc.exists &&
+            adminDoc.data().status === "active") {
+
+            document.getElementById("loginSection")
+            .classList.add("hidden");
+
+            document.getElementById("studioSection")
+            .classList.remove("hidden");
+
+        } else {
+            await auth.signOut();
+
+            document.getElementById("loginMessage")
+            .textContent =
+            "Access denied. Administrator account required.";
+        }
+
+    } catch (error) {
+        document.getElementById("loginMessage")
+        .textContent = "Administrator verification failed.";
+    }
+});
+
+async function adminLogin() {
+
+    const email = document.getElementById("adminEmail").value;
+    const password =
+    document.getElementById("adminPassword").value;
+
+    const message = document.getElementById("loginMessage");
+
+    if (!email || !password) {
+        message.textContent = "Enter your email and password.";
+        return;
+    }
+
+    message.textContent = "Signing in...";
+
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function adminLogout() {
+    await auth.signOut();
+}
+
+function previewPhoto() {
+
+    const file =
+    document.getElementById("recipientPhoto").files[0];
+
+    const preview = document.getElementById("preview");
+
+    if (!file) {
+        preview.style.display = "none";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+}
+
+async function prepareConsignment() {
+
+    const user = auth.currentUser;
+    const message = document.getElementById("message");
+
+    if (!user) {
+        message.textContent = "Please sign in first.";
+        return;
+    }
+
+    const photo =
+    document.getElementById("recipientPhoto").files[0];
+
+    if (!photo) {
+        message.textContent =
+        "Please select the recipient photograph.";
+        return;
+    }
+
+    const customerUID =
+    document.getElementById("customerUID").value.trim();
+
+    const recipientName =
+    document.getElementById("recipientName").value.trim();
+
+    const trackingNumber =
+    document.getElementById("trackingNumber").value.trim();
+
+    if (!customerUID || !recipientName || !trackingNumber) {
+        message.textContent =
+        "Complete the customer UID, recipient name and tracking number.";
+        return;
+    }
+
+    if (!photo.type.startsWith("image/")) {
+        message.textContent = "Please select a valid image.";
+        return;
+    }
+
+    message.textContent = "Preparing secure upload...";
+
+    try {
+
+        const token = await user.getIdToken();
+
+        const signatureResponse = await fetch(
+            WORKER_URL + "/api/upload-signature",
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    resourceType: "image"
+                })
+            }
+        );
+
+        const signatureData = await signatureResponse.json();
+
+        if (!signatureResponse.ok) {
+            throw new Error(
+                signatureData.error || "Upload authorization failed."
+            );
+        }
+
+        const uploadData = new FormData();
+
+        Object.entries(signatureData.params).forEach(
+            ([key, value]) => {
+                uploadData.append(key, value);
+            }
+        );
+
+        uploadData.append("file", photo);
+        uploadData.append("api_key", signatureData.apiKey);
+        uploadData.append("signature", signatureData.signature);
+
+        const uploadResponse = await fetch(
+            signatureData.uploadUrl,
+            {
+                method: "POST",
+                body: uploadData
+            }
+        );
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+            throw new Error(
+                uploadResult.error?.message || "Image upload failed."
+            );
+        }
+
+        message.textContent =
+        "Photograph uploaded successfully. Image URL: " +
+        uploadResult.secure_url;
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+}
+
+</script>
+
+</body>
+</html>
